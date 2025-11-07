@@ -1,0 +1,92 @@
+@extends('layouts.admin')
+
+@section('content')
+<div class="mb-6">
+    <h1 class="text-3xl font-bold text-gray-800">Riwayat Transaksi</h1>
+    <p class="text-sm text-gray-500">Menampilkan data transaksi terbaru berdasarkan waktu.</p>
+</div>
+
+<div class="bg-white p-6 rounded-xl shadow">
+    {{-- Filter Tanggal --}}
+    <form method="GET" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+        <div>
+            <label class="text-sm font-semibold">Tanggal Mulai</label>
+            <input type="date" name="start_date" value="{{ request('start_date') }}" class="w-full border px-3 py-2 rounded-md">
+        </div>
+        <div>
+            <label class="text-sm font-semibold">Tanggal Akhir</label>
+            <input type="date" name="end_date" value="{{ request('end_date') }}" class="w-full border px-3 py-2 rounded-md">
+        </div>
+        <div class="flex items-end">
+            <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-semibold px-4 py-2 rounded-md w-full">
+                Terapkan Filter
+            </button>
+        </div>
+    </form>
+
+    {{-- Transaksi Titip Jual --}}
+    <div class="mb-8">
+        <h2 class="text-lg font-bold text-gray-700 mb-2">Transaksi Titip Jual</h2>
+        <div class="overflow-y-auto max-h-80 border rounded">
+            <table class="min-w-full text-sm">
+                <thead class="bg-gray-100 text-left font-semibold">
+                    <tr>
+                        <th class="px-4 py-2">Tanggal</th>
+                        <th class="px-4 py-2">Pengirim</th>
+                        <th class="px-4 py-2">Toko</th>
+                        <th class="px-4 py-2">Jumlah Produk</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y">
+                    @forelse($transaksis->take(5) as $trx)
+                    <tr>
+                        <td class="px-4 py-2">{{ $trx->tanggal->format('d-m-Y H:i') }}</td>
+                        <td class="px-4 py-2">{{ $trx->user->name ?? '-' }}</td>
+                        <td class="px-4 py-2">{{ $trx->mitraStore->nama ?? '-' }}</td>
+                        <td class="px-4 py-2">{{ $trx->details->count() }} produk</td>
+                    </tr>
+                    @empty
+                    <tr>
+                        <td colspan="4" class="px-4 py-2 text-center text-gray-500">Tidak ada data.</td>
+                    </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {{-- Retur --}}
+    <div>
+        <h2 class="text-lg font-bold text-gray-700 mb-2">Transaksi Retur</h2>
+        <div class="overflow-y-auto max-h-80 border rounded">
+            <table class="min-w-full text-sm">
+                <thead class="bg-gray-100 text-left font-semibold">
+                    <tr>
+                        <th class="px-4 py-2">Tanggal</th>
+                        <th class="px-4 py-2">Pengirim</th>
+                        <th class="px-4 py-2">Toko</th>
+                        <th class="px-4 py-2">Produk</th>
+                        <th class="px-4 py-2">Jumlah</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y">
+                    @forelse($returs->take(5) as $r)
+                    <tr>
+                        <td class="px-4 py-2">{{ $r->created_at->format('d-m-Y H:i') }}</td>
+                        <td class="px-4 py-2">{{ $r->user->name ?? '-' }}</td>
+                        <td class="px-4 py-2">{{ $r->mitraStore->nama ?? '-' }}</td>
+                        <td class="px-4 py-2">{{ $r->product->nama ?? '-' }}</td>
+                        <td class="px-4 py-2">{{ $r->jumlah }}</td>
+                    </tr>
+                    @empty
+                    <tr>
+                        <td colspan="5" class="px-4 py-2 text-center text-gray-500">Tidak ada data.</td>
+                    </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+@endsection
